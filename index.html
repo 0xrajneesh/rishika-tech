@@ -259,7 +259,10 @@
       <p class="lead">Tell us about your requirement and we'll get back to you with a free consultation and quote.</p>
 
       <div class="contact-grid">
-        <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='Thank you! We will contact you soon.';">
+        <form id="enquiry-form">
+          <input type="hidden" name="_subject" value="New enquiry from the Rishika Tech website">
+          <input type="hidden" name="_template" value="table">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
           <input type="text" name="name" placeholder="Your name" required>
           <input type="tel" name="phone" placeholder="Phone number" required>
           <input type="email" name="email" placeholder="Email address">
@@ -273,6 +276,7 @@
           </select>
           <textarea name="message" placeholder="Tell us briefly about your requirement"></textarea>
           <button type="submit" class="btn btn-primary">Send Enquiry</button>
+          <p id="form-status" role="status" style="color:#c8d5e5;font-size:.95rem;min-height:1.5em"></p>
         </form>
       </div>
     </div>
@@ -283,6 +287,39 @@
 <footer>
   <div class="wrap">&copy; 2026 Rishika Tech. All rights reserved. | IT Networking &amp; Security Services</div>
 </footer>
+
+<script>
+  // Enquiries are emailed through FormSubmit (formsubmit.co).
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/Ppnath1986@gmail.com";
+  const form = document.getElementById("enquiry-form");
+  const statusEl = document.getElementById("form-status");
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    button.textContent = "Sending...";
+    statusEl.textContent = "";
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Accept": "application/json" },
+        body: new FormData(form)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && String(data.success) === "true") {
+        form.reset();
+        statusEl.textContent = "Thank you! Your enquiry has been sent. We will contact you soon.";
+      } else {
+        statusEl.textContent = data.message || "Sorry, your enquiry could not be sent. Please try again.";
+      }
+    } catch (err) {
+      statusEl.textContent = "Sorry, your enquiry could not be sent. Please check your connection and try again.";
+    }
+    button.disabled = false;
+    button.textContent = "Send Enquiry";
+  });
+</script>
 
 </body>
 </html>
